@@ -6,7 +6,7 @@ services:
       dockerfile: Dockerfile.client
     image: hackinglab/dns-over-https-client:3.2
     volumes:
-      - ./doh-client.conf:/doh-client.conf
+      - ./src/doh-client/doh-client.conf:/doh-client.conf
     ports:
       - 5380:5380/tcp
       - 5380:5380/udp
@@ -17,7 +17,7 @@ services:
       dockerfile: Dockerfile.server
     image: hackinglab/dns-over-https-server:3.2
     volumes:
-      - ./doh-server.conf:/doh-server.conf
+      - ./src/doh-server/doh-server.conf:/doh-server.conf
     ports:
-      - 5380:5380/tcp
-      - 5380:5380/udp
+      - 8053:8053/tcp
+      - 8053:8053/udp
