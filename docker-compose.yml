@@ -8,8 +8,9 @@ services:
     volumes:
       - ./src/doh-client/doh-client.conf:/doh-client.conf
     ports:
-      - 5380:5380/tcp
-      - 5380:5380/udp
+      - "5380:5380/tcp"
+      - "5380:5380/udp"
+    restart: unless-stopped
 
   dns-over-https-server:
     build:
@@ -19,5 +20,6 @@ services:
     volumes:
       - ./src/doh-server/doh-server.conf:/doh-server.conf
     ports:
-      - 8053:8053/tcp
-      - 8053:8053/udp
+      - "8053:8053/tcp"
+      - "8053:8053/udp"
+    restart: unless-stopped

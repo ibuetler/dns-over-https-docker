@@ -1,0 +1,7 @@
+.git
+.agents
+.codex
+**/.DS_Store
+**/*~
+src/doh-client/doh-client
+src/doh-server/doh-server

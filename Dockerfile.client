@@ -1,21 +1,29 @@
-FROM golang:alpine AS build-env
+FROM golang:1.25-alpine AS build-env
 
-RUN apk add --no-cache git make
+RUN apk add --no-cache ca-certificates
 
 WORKDIR /src
-COPY src /src
-RUN make doh-client/doh-client
+COPY src/go.mod src/go.sum ./
+RUN go mod download
+COPY src ./
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/doh-client ./doh-client
 
-FROM alpine:latest
-RUN apk add --no-cache bind-tools
-COPY --from=build-env /src/doh-client/doh-client /doh-client
+FROM build-env AS test
+RUN go test ./...
 
-ADD src/doh-client/doh-client.conf /doh-client.conf
+FROM alpine:3.23
+RUN apk add --no-cache bind-tools ca-certificates \
+    && addgroup -S doh \
+    && adduser -S -D -H -G doh doh
+COPY --from=build-env /out/doh-client /doh-client
 
-RUN sed -i '$!N;s/"127.0.0.1:53",.*"127.0.0.1:5380",/":53",/;P;D' /doh-client.conf
-RUN sed -i '$!N;s/"\[::1\]:53",.*"\[::1\]:5380",/":5380",/;P;D' /doh-client.conf
+COPY src/doh-client/doh-client.conf /doh-client.conf
 
 EXPOSE 5380
+
+USER doh
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD dig +time=2 +tries=1 -p 5380 @127.0.0.1 localhost A >/dev/null || exit 1
 
 ENTRYPOINT ["/doh-client"]
 CMD ["-conf", "/doh-client.conf"]

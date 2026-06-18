@@ -1,20 +1,29 @@
-FROM golang:alpine AS build-env
+FROM golang:1.25-alpine AS build-env
 
-RUN apk add --no-cache git make
+RUN apk add --no-cache ca-certificates
 
 WORKDIR /src
-ADD src /src
-RUN make doh-server/doh-server
+COPY src/go.mod src/go.sum ./
+RUN go mod download
+COPY src ./
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/doh-server ./doh-server
 
-FROM alpine:latest
+FROM build-env AS test
+RUN go test ./...
 
-COPY --from=build-env /src/doh-server/doh-server /doh-server
+FROM alpine:3.23
+RUN apk add --no-cache ca-certificates \
+    && addgroup -S doh \
+    && adduser -S -D -H -G doh doh
 
-ADD src/doh-server/doh-server.conf /doh-server.conf
-
-RUN sed -i '$!N;s/"127.0.0.1:8053",\s*"\[::1\]:8053",/":8053",/;P;D' /doh-server.conf
+COPY --from=build-env /out/doh-server /doh-server
+COPY src/doh-server/doh-server.conf /doh-server.conf
 
 EXPOSE 8053
+
+USER doh
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD wget -q -O - 'http://127.0.0.1:8053/dns-query?name=localhost&type=A' >/dev/null || exit 1
 
 ENTRYPOINT ["/doh-server"]
 CMD ["-conf", "/doh-server.conf"]

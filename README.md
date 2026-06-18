@@ -1,9 +1,17 @@
 # dns-over-https
-* updated repo with docker-compose.yml and build.sh 
+
+Docker images for the `doh-client` and `doh-server` binaries from
+[`github.com/m13253/dns-over-https`](https://github.com/m13253/dns-over-https).
 
 ## Build Docker
 ```bash
-bash build.sh
+docker compose build
+```
+
+To publish multi-architecture images:
+
+```bash
+./build-multi-arch.sh 3.2
 ```
 
 ## Docker Images
@@ -20,7 +28,7 @@ docker compose up -d
 
 ## Use DNS over HTTPS Client
 ```bash
-dig -p 5380 @localhost www.ost.ch
+dig -p 5380 @127.0.0.1 www.ost.ch
 
 
 ; <<>> DiG 9.20.11-4+b1-Debian <<>> -p 5380 @localhost www.ost.ch
@@ -48,11 +56,11 @@ siweb12.ost.ch.		1029	IN	A	146.136.212.33
 
 ## Use DNS over HTTP Server
 ```bash
-curl -s http:/localhost:8053/dns-query\?name\=www.ost.ch 
+curl -s "http://localhost:8053/dns-query?name=www.ost.ch"
 
 or
 
-curl -s http:/localhost:8053/dns-query\?name\=www.ost.ch | jq
+curl -s "http://localhost:8053/dns-query?name=www.ost.ch" | jq
 
 {
   "Status": 0,
@@ -90,5 +98,4 @@ curl -s http:/localhost:8053/dns-query\?name\=www.ost.ch | jq
 
 # YouTube Video
 * https://youtu.be/mwHyaKG6SWQ
-
 
