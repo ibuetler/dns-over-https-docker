@@ -23,7 +23,7 @@ hackinglab/dns-over-https-client   latest    8bb422291983   37 seconds ago   27.
 
 ## Start Docker (doh-client, doh-server)
 ```bash
-docker compose up -d
+docker-compose up -d --build
 ```
 
 ## Use DNS over HTTPS Client
@@ -98,4 +98,3 @@ curl -s "http://localhost:8053/dns-query?name=www.ost.ch" | jq
 
 # YouTube Video
 * https://youtu.be/mwHyaKG6SWQ
-

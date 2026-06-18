@@ -11,19 +11,17 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/doh-server ./doh-s
 FROM build-env AS test
 RUN go test ./...
 
-FROM alpine:3.23
+FROM hackinglab/alpine-base-hl:3.2
 RUN apk add --no-cache ca-certificates \
     && addgroup -S doh \
     && adduser -S -D -H -G doh doh
 
 COPY --from=build-env /out/doh-server /doh-server
 COPY src/doh-server/doh-server.conf /doh-server.conf
+COPY docker/root-server/ /
+RUN chmod +x /etc/s6-overlay/s6-rc.d/doh-server/run
 
 EXPOSE 8053
 
-USER doh
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD wget -q -O - 'http://127.0.0.1:8053/dns-query?name=localhost&type=A' >/dev/null || exit 1
-
-ENTRYPOINT ["/doh-server"]
-CMD ["-conf", "/doh-server.conf"]
